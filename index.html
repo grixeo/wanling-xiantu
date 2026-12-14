@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121916">
+<title>万灵仙途 · 修仙大富翁</title>
+<link rel="stylesheet" href="style.css?v=guest-reconnect">
+<script defer src="engine.js?v=guest-reconnect"></script>
+<script defer src="station-art.js?v=painted-20261206-5"></script>
+<script defer src="landmarks.js"></script>
+<script defer src="station-life.js"></script>
+<script defer src="characters.js?v=portrait-webp"></script>
+<script defer src="battle-view.js"></script>
+<script defer src="scene.js?v=route-12"></script>
+<script defer src="editor.js?v=route-4"></script>
+<script defer src="dice.js?v=dice-face-5"></script>
+<script defer src="camera.js?v=mobile-1"></script>
+<script defer src="lan-client.js?v=net-2"></script>
+<script defer src="game.js?v=guest-reconnect"></script>
+</head>
+<body>
+<main class="front-screen" id="title-screen" aria-labelledby="game-title">
+  <div class="front-content">
+    <span class="seal front-seal" aria-hidden="true">仙</span>
+    <h1 id="game-title">万灵仙途</h1>
+    <p class="front-subtitle">修仙大富翁</p>
+    <nav class="front-menu" aria-label="主菜单">
+      <button type="button" id="menu-continue" class="primary" hidden>继续游戏</button>
+      <p id="menu-save" class="save-summary" hidden></p>
+      <button type="button" id="menu-start" class="primary">开始游戏</button>
+      <button type="button" id="menu-lan" class="secondary">局域网联机</button>
+      <button type="button" id="menu-net" class="secondary">互联网联机</button>
+      <div class="front-utilities">
+        <button type="button" id="menu-help" class="quiet">帮助</button>
+        <button type="button" id="menu-settings" class="quiet">设置</button>
+      </div>
+      <button type="button" id="menu-exit" class="menu-exit">退出</button>
+    </nav>
+  </div>
+</main>
+<main class="front-screen" id="lobby-screen" aria-labelledby="lan-lobby-title" hidden>
+  <div class="front-content lobby-content">
+    <span class="seal front-seal" aria-hidden="true">会</span>
+    <h1 id="lan-lobby-title">局域网房间</h1>
+    <p class="front-subtitle" id="lan-room-info" role="status"></p>
+    <p id="lan-host-reconnect" class="lobby-reconnect" hidden>
+      <span role="status">房主正在重连</span> · <span id="lan-host-reconnect-seconds"></span>
+    </p>
+    <ul class="lobby-seats" id="lan-seats" aria-label="房间座位"></ul>
+    <p id="lan-room-addresses"></p>
+    <div class="online-invite" id="online-invite" hidden>
+      <label for="invite-link">邀请链接</label>
+      <input id="invite-link" readonly>
+      <button type="button" id="copy-invite" class="quiet">复制邀请</button>
+      <p id="invite-status" role="status"></p>
+    </div>
+    <div class="front-menu">
+      <button type="button" id="lan-start" class="primary">开局</button>
+      <button type="button" id="lan-back" class="secondary">返回主菜单</button>
+    </div>
+  </div>
+</main>
+<main class="front-screen" id="exit-screen" aria-labelledby="exit-title" hidden>
+  <div class="front-content exit-content">
+    <span class="seal front-seal" aria-hidden="true">仙</span>
+    <h1 id="exit-title" tabindex="-1">已退出游戏</h1>
+    <p id="exit-note">可以关闭此标签页。</p>
+    <button type="button" id="exit-back" class="primary">返回主菜单</button>
+  </div>
+</main>
+<div id="game-screen" hidden>
+<header class="topbar">
+  <div class="brand"><span class="seal" aria-hidden="true">仙</span><div><strong>万灵仙途</strong><small>修仙大富翁</small></div></div>
+  <nav class="top-actions" aria-label="对局菜单">
+    <button type="button" id="rules" class="quiet">帮助</button>
+    <button type="button" id="game-bag" class="quiet">背包</button>
+    <button type="button" id="game-settings" class="quiet">设置</button>
+    <button type="button" id="new-game" class="quiet" aria-label="重开一局">重开</button>
+    <button type="button" id="game-exit" class="quiet">退出</button>
+  </nav>
+</header>
+<main class="layout">
+  <section class="map-area" aria-labelledby="map-title">
+    <div class="section-line">
+      <h2 id="map-title"><span aria-hidden="true">✧</span> <strong id="map-name" aria-live="polite"></strong></h2>
+      <div id="map-switches" role="group" aria-label="切换地图" hidden>
+        <button type="button" id="map-expanse" class="quiet" aria-pressed="true">九州云海</button>
+        <button type="button" id="map-realm" class="quiet" aria-pressed="false">太虚洞天</button>
+      </div>
+      <span id="round-label"></span>
+    </div>
+    <div id="map-editor" class="map-editor" aria-label="地图编辑工具" hidden>
+      <div class="map-editor-tools" role="group" aria-label="布景工具">
+        <button type="button" class="quiet" data-decor-tool="move" aria-pressed="true">移动</button>
+        <button type="button" class="quiet" data-decor-tool="tree" aria-pressed="false">松树</button>
+        <button type="button" class="quiet" data-decor-tool="rock" aria-pressed="false">山石</button>
+        <button type="button" class="quiet" data-decor-tool="pavilion" aria-pressed="false">亭子</button>
+        <button type="button" id="decor-delete" class="quiet" disabled>删除</button>
+        <button type="button" class="quiet" data-decor-tool="tile" aria-pressed="false">编辑格子</button>
+        <button type="button" class="quiet" data-decor-tool="insert" aria-pressed="false">新增格子</button>
+      </div>
+      <p id="decor-status" role="status"></p>
+      <form id="tile-fields" class="tile-edit-fields" hidden>
+        <label>格名 <input id="tile-name" maxlength="12" required></label>
+        <label>类型 <select id="tile-type"></select></label>
+        <button type="submit" class="quiet">保存属性</button>
+        <button type="button" id="tile-move" class="quiet" aria-pressed="false">移动格子</button>
+        <button type="button" id="tile-delete" class="quiet">删除格子</button>
+        <fieldset id="tile-plaza" class="tile-edit-fields" hidden disabled>
+          <legend>坊市外观</legend>
+          <label>坊市大小 <input type="number" name="size" required></label>
+          <label>坊市高度 <input type="number" name="height" required></label>
+          <label>托云高度 <input type="number" name="cloudHeight" required></label>
+          <button type="button" id="tile-plaza-reset" class="quiet">恢复默认</button>
+        </fieldset>
+      </form>
+      <div id="tile-link" class="tile-edit-fields" hidden>
+        <span id="tile-link-from"></span>
+        <label>去向 <select id="tile-link-to"></select></label>
+      </div>
+    </div>
+    <div class="board-frame">
+      <div class="board" id="board">
+        <canvas id="scene" aria-hidden="true"></canvas>
+        <div class="board-world" id="board-world">
+          <div id="map-targets" class="map-targets" aria-label="舆图地块"></div>
+          <div id="dice-layer" class="dice-layer" aria-hidden="true" hidden>
+            <strong id="dice-total" class="dice-total"></strong>
+          </div>
+        </div>
+      </div>
+      <div class="camera-controls" aria-label="地图镜头" role="group">
+        <button type="button" id="camera-out" class="quiet" aria-label="缩小地图">−</button>
+        <button type="button" id="camera-in" class="quiet" aria-label="放大地图">+</button>
+        <button type="button" id="camera-overview" class="quiet">全图</button>
+        <button type="button" id="camera-follow" class="quiet" aria-pressed="true">跟随</button>
+        <button type="button" id="edit-map" class="quiet" aria-pressed="false" aria-controls="map-editor">编辑地图</button>
+      </div>
+    </div>
+    <div class="walk-bar" id="walk-bar" hidden>
+      <div><strong id="walk-count"></strong><small id="walk-target"></small><small id="walk-destination"></small></div>
+      <div class="walk-controls" id="walk-controls" hidden>
+        <button type="button" class="secondary" id="walk-main"></button>
+        <button type="button" class="primary" id="walk-branch"></button>
+      </div>
+    </div>
+    <div class="legend" aria-label="棋盘图例"><span><i class="jade"></i>可购置灵地</span><span><i class="gold"></i>机缘</span><span><i class="violet"></i>修行</span><span><i class="red"></i>险地</span><span><i class="battle-key"></i>妖兽战</span><span><i class="portal-key"></i>传送阵</span><span><b class="gate-key">入</b>秘径入口</span><span><b class="gate-key gate-exit">出</b>秘径出口</span><span id="commission-route-key" hidden><i class="commission-route-key"></i>委托最短路线</span></div>
+  </section>
+  <aside class="sidebar" aria-label="对局控制">
+    <section class="panel turn-panel">
+      <div class="panel-kicker"><i></i><span id="phase-label">当前回合</span></div>
+      <div class="turn-head"><div><h1 id="turn-title"></h1><p id="turn-detail" aria-live="polite"></p></div><div id="dice" class="dice" role="img" aria-label="等待掷骰"></div></div>
+      <p id="lan-game-info" role="status" hidden></p>
+      <section class="battle-panel" id="battle-panel" aria-label="战斗状态" hidden>
+        <div class="battle-stage">
+          <canvas id="battle-scene" width="840" height="364" aria-hidden="true"></canvas>
+          <p id="battle-cue" role="status"></p>
+        </div>
+        <div class="battle-stat"><label id="battle-enemy-label" for="battle-enemy"></label><meter id="battle-enemy" min="0"></meter></div>
+        <div class="battle-stat"><label id="battle-hp-label" for="battle-hp"></label><meter id="battle-hp" min="0"></meter></div>
+        <p id="battle-qi"></p>
+        <p id="battle-intent"></p>
+        <p id="battle-technique"></p>
+      </section>
+      <section class="commission-panel" id="commission-panel" aria-labelledby="commission-heading" hidden>
+        <h2 id="commission-heading">宗门委托</h2>
+        <p id="commission-detail" aria-live="polite"></p>
+        <p class="commission-travel" id="commission-remaining" hidden></p>
+        <fieldset class="commission-tools" id="commission-tools" aria-label="委托操作" hidden>
+          <button type="button" class="quiet" id="commission-focus">查看目标</button>
+          <button type="button" class="quiet" id="commission-abandon">放弃委托</button>
+        </fieldset>
+        <div class="commission-offers" id="commission-offers" hidden></div>
+      </section>
+      <div class="action-buttons" id="actions"></div>
+    </section>
+    <section class="panel roster-panel">
+      <div class="panel-header"><h2>同局道友</h2><span id="player-count"></span></div>
+      <button type="button" id="view-breakthroughs" class="quiet">突破记录</button>
+      <div id="players"></div>
+    </section>
+    <section class="panel journal-panel">
+      <div class="panel-header"><h2>九州纪事</h2><span aria-hidden="true">✧</span></div>
+      <ol id="journal" aria-live="polite"></ol>
+    </section>
+  </aside>
+</main>
+<div id="game-notices" class="game-notices" role="status" aria-atomic="false"></div>
+</div>
+<dialog id="dialog"></dialog>
+<noscript>请启用 JavaScript 后进入万灵仙途。</noscript>
+</body>
+</html>

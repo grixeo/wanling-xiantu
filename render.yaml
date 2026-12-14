@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: wanling-xiantu
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: node --check lan-server.js
+    startCommand: node lan-server.js
+    healthCheckPath: /net/info
+    autoDeployTrigger: "off"
